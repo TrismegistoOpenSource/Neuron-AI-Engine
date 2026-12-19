@@ -11,7 +11,7 @@
 #define NI_API __attribute__((visibility("default")))
 #endif
 
-#define NI_ABI 5
+#define NI_ABI 6
 
 #ifdef __cplusplus
 extern "C" {
@@ -40,6 +40,8 @@ NI_API void ni_testo_chiudi(ni_testo * t);
 NI_API int ni_log_leggi(char * out, int out_len);
 /* ragionamento: -2 = `prompt` si continua com'è; altrimenti è un messaggio dell'utente e passa dal modello di chat: -1 auto, 0 spento, 1 acceso. */
 /* Continua il testo `prompt`. temp <= 0 = sempre il token più probabile. Scrive la risposta UTF-8 in out. Torna 0 se va bene. */
+/* Vincoli per la prossima generazione: grammatica GBNF e limite del prompt in token. */
+NI_API int ni_testo_vincoli(ni_testo * t, const char * grammatica, int limite);
 NI_API int ni_testo_genera(ni_testo * t, const char * prompt, const unsigned char * immagine, int immagine_len, int ragionamento, int max_token, float temp, float top_p, int top_k, float min_p,
                            char * out, int out_len, int * proposti, int * accettati, char * err, int err_len);
 NI_API void ni_chiudi(ni_modello * m);

@@ -12,6 +12,7 @@ llama.cpp and a small C interface, built as one self-contained library.</p>
 ## Features
 
 - **Text generation** with GGUF models.
+- **Constrained output**: an optional GBNF grammar limits what the model can write.
 - **Embeddings** for semantic search.
 - **Vision**: PNG and JPEG input with models that ship an `mmproj` file.
 - **One file**: no other libraries to install next to it.
@@ -20,7 +21,7 @@ llama.cpp and a small C interface, built as one self-contained library.</p>
 ## Under the hood
 
 - **llama.cpp at commit `62e9a6c`**, linked statically.
-- **Stable C ABI, version 5** (`native/neuron-ia/neuron_ia.h`). The ABI number is part of the release tag.
+- **Stable C ABI, version 6** (`native/neuron-ia/neuron_ia.h`). The ABI number is part of the release tag.
 - **Metal** on Apple Silicon, CPU with Accelerate on Intel Macs.
 - **Signed checksums**: Neuron installs the engine only if `SHA256SUMS.txt` carries a valid Ed25519 signature and the file matches it.
 

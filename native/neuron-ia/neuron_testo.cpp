@@ -20,6 +20,8 @@
 
 struct ni_testo {
     common_params params;
+    std::string grammatica;
+    int limite_prompt = 0;
     common_init_result_ptr init;
     common_speculative_init_result_ptr spec_init; // nullo senza MTP
     llama_model * modello = nullptr;
@@ -167,6 +169,12 @@ static bool decodifica(llama_context * ctx, common_batch & b) {
     return llama_process(ctx, LLAMA_PROCESS_TYPE_DECODE, b.get()) == 0;
 }
 
+extern "C" int ni_testo_vincoli(ni_testo * t, const char * grammatica, int limite) {
+    if (!t || !grammatica || limite < 0) return 1;
+    try { t->grammatica = grammatica; t->limite_prompt = limite; return 0; }
+    catch (...) { return 1; }
+}
+
 extern "C" int ni_testo_genera(ni_testo * t, const char * prompt, const unsigned char * immagine, int immagine_len, int ragionamento, int max_token, float temp, float top_p, int top_k,
                                float min_p, char * out, int out_len, int * proposti, int * accettati, char * err, int err_len) {
     if (!t || !prompt || !out || out_len < 1) { err_testo(err, err_len, "Chiamata non valida"); return 1; }
@@ -210,6 +218,9 @@ extern "C" int ni_testo_genera(ni_testo * t, const char * prompt, const unsigned
                " | letti " + std::to_string(inp.size()) + " token | temperatura " + std::to_string(temp) + " | top p " + std::to_string(top_p) +
                " | top k " + std::to_string(top_k) + " | min p " + std::to_string(min_p));
         if (inp.empty()) { err_testo(err, err_len, "Il testo è vuoto"); return 2; }
+        if (t->limite_prompt && (int) inp.size() > t->limite_prompt) {
+            err_testo(err, err_len, "Scrivi una richiesta più corta"); return 3;
+        }
         const int n_ctx = (int) llama_n_ctx(ctx);
         if ((int) inp.size() > n_ctx - 8) { err_testo(err, err_len, "Il testo è più lungo del contesto del modello"); return 3; }
         if (max_token <= 0) max_token = 512;
@@ -220,6 +231,10 @@ extern "C" int ni_testo_genera(ni_testo * t, const char * prompt, const unsigned
         common_params_sampling sp;
         sp.temp = temp; sp.top_p = top_p; sp.top_k = top_k; sp.min_p = min_p;
         if (temp <= 0) { sp.top_k = 1; }
+        if (!t->grammatica.empty()) {
+            if (dft) { err_testo(err, err_len, "La grammatica non è disponibile con MTP"); return 4; }
+            sp.grammar = common_grammar(COMMON_GRAMMAR_TYPE_USER, t->grammatica);
+        }
         common_sampler_ptr smpl(common_sampler_init(t->modello, sp));
         if (!smpl) { err_testo(err, err_len, "Non riesco a preparare la risposta"); return 4; }
 

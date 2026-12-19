@@ -32,7 +32,7 @@ extern void ni_log_cattura(enum ggml_log_level livello, const char * testo, void
 
 NI_API int ni_abi(void) { return NI_ABI; }
 
-NI_API const char * ni_versione(void) { return "neuron-ia " "5" " / llama.cpp " NI_LLAMA_VERSIONE; }
+NI_API const char * ni_versione(void) { return "neuron-ia " "6" " / llama.cpp " NI_LLAMA_VERSIONE; }
 
 NI_API ni_modello * ni_apri(const char * percorso, int ruolo, int n_ctx, char * err, int err_len) {
     if (!percorso || !*percorso) { errore(err, err_len, "Manca il percorso del modello"); return NULL; }
